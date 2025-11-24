@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barangay Reporting Login</title>
+    <style>
+        body { 
+            font-family: sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            background-color: #f4f4f4; 
+            flex-direction: column; 
+        }
+        button { 
+            padding: 15px 30px; 
+            font-size: 18px; 
+            background-color: #4285F4; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+        }
+        #status { 
+            margin-top: 20px; 
+            color: #333; 
+            font-weight: bold; 
+        }
+    </style>
+</head>
+<body>
+
+    <h1>iDamag.mo Login</h1>
+    <button id="loginBtn">Login with Google</button>
+    <p id="status">Waiting for user...</p>
+
+    <script type="module">
+        // 1. Import the necessary functions
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        // 2. 🔥 YOUR FIREBASE CONFIGURATION OBJECT 🔥
+        //    <-- PASTE THE CODE YOU COPIED FROM THE FIREBASE CONSOLE HERE -->
+        const firebaseConfig = {
+            apiKey: "AIzaSyDkZ180Nk68OGnkjMey9dwA3ewNmjGxnFE",
+  authDomain: "idamag-mo-fd04f.firebaseapp.com",
+  projectId: "idamag-mo-fd04f",
+  storageBucket: "idamag-mo-fd04f.firebasestorage.app",
+  messagingSenderId: "40554806912",
+  appId: "1:40554806912:web:a133f5c6ec4012e04a7065",
+  measurementId: "G-ZTN6DVEYRL"
+        };
+
+        // 3. Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // 4. Setup UI Interaction
+        const loginBtn = document.getElementById('loginBtn');
+        const statusTxt = document.getElementById('status');
+
+        loginBtn.addEventListener('click', async () => {
+            const provider = new GoogleAuthProvider();
+            try {
+                await signInWithPopup(auth, provider);
+            } catch (error) {
+                console.error(error);
+                statusTxt.innerText = "Error: " + error.message;
+            }
+        });
+
+        // 5. THE GATEKEEPER LOGIC (Checks Admin vs Resident role)
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                statusTxt.innerText = "Checking Database for Role...";
+                
+                const userRef = doc(db, "users", user.uid);
+                const userSnap = await getDoc(userRef);
+
+                if (userSnap.exists()) {
+                    // User found in Firestore, read their assigned role
+                    const data = userSnap.data();
+                    if (data.role === "admin") {
+                        statusTxt.innerText = "✅ Welcome Admin! (Redirecting to Dashboard...)";
+                        // window.location.href = "admin-dashboard.html"; // Uncomment this line later
+                    } else {
+                        statusTxt.innerText = "👤 Welcome Resident! (Redirecting to Home...)";
+                        // window.location.href = "resident-home.html"; // Uncomment this line later
+                    }
+                } else {
+                    // NEW USER: Create document and default to Resident
+                    await setDoc(userRef, {
+                        email: user.email,
+                        name: user.displayName,
+                        role: "resident", // ⬅️ All new users start here
+                        uid: user.uid
+                    });
+                    statusTxt.innerText = "✨ New Account Created. Welcome Resident!";
+                }
+            } else {
+                statusTxt.innerText = "Please Log In.";
+            }
+        });
+    </script>
+</body>
+</html>
