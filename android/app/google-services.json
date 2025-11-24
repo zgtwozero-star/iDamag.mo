@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "40554806912",
+    "project_id": "idamag-mo-fd04f",
+    "storage_bucket": "idamag-mo-fd04f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:40554806912:android:611cb071b9bbe4344a7065",
+        "android_client_info": {
+          "package_name": "iDamag.mo2025"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCznW3ZJuyLgP-cLlCrvTEQ3aAOlW6BbOE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

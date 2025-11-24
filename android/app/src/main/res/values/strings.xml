@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">iDamag.mo</string>
+    <string name="title_activity_main">iDamag.mo</string>
+    <string name="package_name">com.idamag.mo</string>
+    <string name="custom_url_scheme">com.idamag.mo</string>
+</resources>
